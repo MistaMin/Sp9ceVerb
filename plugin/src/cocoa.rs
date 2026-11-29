@@ -185,6 +185,17 @@ extern "C" fn mouse_moved(this: Id, _c: Sel, e: Id) {
         st.editor.mouse_move(x, y);
     }
 }
+/// The pointer left the view: a move to a point outside it clears the hover. Not while a button
+/// is held, since a drag goes on outside the view.
+extern "C" fn mouse_exited(this: Id, _c: Sel, _e: Id) {
+    unsafe {
+        if send!(usize, class(b"NSEvent\0") as Id, b"pressedMouseButtons\0") != 0 {
+            return;
+        }
+        let Some(st) = state(this) else { return };
+        st.editor.mouse_move(-1.0, -1.0);
+    }
+}
 extern "C" fn mouse_up(this: Id, _c: Sel, _e: Id) {
     unsafe {
         let Some(st) = state(this) else { return };
@@ -238,6 +249,7 @@ unsafe fn view_class() -> Class {
     add(b"mouseDown:\0", mouse_down as *const c_void, b"v@:@\0");
     add(b"mouseDragged:\0", mouse_moved as *const c_void, b"v@:@\0");
     add(b"mouseMoved:\0", mouse_moved as *const c_void, b"v@:@\0");
+    add(b"mouseExited:\0", mouse_exited as *const c_void, b"v@:@\0");
     add(b"mouseUp:\0", mouse_up as *const c_void, b"v@:@\0");
     add(b"scrollWheel:\0", scroll_wheel as *const c_void, b"v@:@\0");
     add(b"sp9Tick:\0", tick as *const c_void, b"v@:@\0");
@@ -266,9 +278,10 @@ impl View {
         let state = Box::into_raw(Box::new(State { editor, last: Instant::now() }));
         object_setInstanceVariable(view, IVAR.as_ptr() as *const c_char, state as *mut c_void);
 
-        // Mouse-moved events need a tracking area: moved | active always | in visible rect.
+        // Mouse-moved and mouse-exited events need a tracking area:
+        // entered and exited | moved | active always | in visible rect.
         let area = send!(Id, send!(Id, class(b"NSTrackingArea\0") as Id, b"alloc\0"),
-            b"initWithRect:options:owner:userInfo:\0", CGRect = frame, usize = 0x02 | 0x80 | 0x200, Id = view, Id = null_mut());
+            b"initWithRect:options:owner:userInfo:\0", CGRect = frame, usize = 0x01 | 0x02 | 0x80 | 0x200, Id = view, Id = null_mut());
         if !area.is_null() {
             send!((), view, b"addTrackingArea:\0", Id = area);
             send!((), area, b"release\0");

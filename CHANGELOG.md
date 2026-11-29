@@ -10,6 +10,8 @@
   bypass switch.
 - VST3 and Audio Unit hosts show values as text (`Concert Hall`, `7.46 s`)
   instead of bare numbers.
+- On macOS a highlighted control no longer stays lit after the pointer
+  leaves the editor.
 - The plugin runs at its real sample rate up to 768 kHz and tells the host
   so: from 1 kHz as CLAP, LV2 and Audio Unit, from 8 kHz as VST3 and AAX.
   Above 384 kHz it used to run as if at 384 kHz, with every time and
