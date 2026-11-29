@@ -161,8 +161,8 @@ impl Visual {
         for (b, band) in bands.iter_mut().enumerate() {
             let (a, z) = (b * NF / BANDS, (b + 1) * NF / BANDS);
             let mut m = 0.0f32;
-            for i in a..z {
-                m = m.max(((self.cols_db[i] + 78.0) / 72.0).clamp(0.0, 1.0));
+            for &db in &self.cols_db[a..z] {
+                m = m.max(((db + 78.0) / 72.0).clamp(0.0, 1.0));
             }
             *band = m;
         }

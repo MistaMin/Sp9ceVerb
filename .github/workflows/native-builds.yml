@@ -57,37 +57,10 @@ jobs:
         env:
           OPENPLUGIN_SDK: ${{ github.workspace }}\Dependencies\OpenPluginSDK
         run: |
-          & ..\scripts\cargo_sdk.ps1 clippy --all-targets -- -D warnings
+          & ..\scripts\cargo_sdk.ps1 clippy --all-targets '--' -D warnings
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & ..\scripts\cargo_sdk.ps1 test --release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-
-      - name: Render off-screen editor previews
-        shell: pwsh
-        working-directory: Sp9ceVerb/plugin
-        env:
-          OPENPLUGIN_SDK: ${{ github.workspace }}\Dependencies\OpenPluginSDK
-        run: |
-          & ..\scripts\cargo_sdk.ps1 build --release --bin sp9ceverb-preview
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $out = Join-Path $env:RUNNER_TEMP 'preview-windows'
-          New-Item -ItemType Directory -Force -Path $out | Out-Null
-          $bin = 'target\release\sp9ceverb-preview.exe'
-          for ($m = 0; $m -le 8; $m++) {
-            if ($m -eq 8) { & $bin "$out\mode-$m.png" "$m" 2.0 2.2 0.7 } else { & $bin "$out\mode-$m.png" "$m" 2.0 2.2 }
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
-          foreach ($v in 0, 1, 2) {
-            & $bin "$out\view-$v.png" 1 2.0 2.2 0 "$v"
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
-          & $bin "$out\browser.png" 1 2.0 2.2 0 0 1 0
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: preview-windows
-          path: ${{ runner.temp }}/preview-windows/*.png
 
       - name: Build CLAP, LV2 and VST3
         shell: pwsh
