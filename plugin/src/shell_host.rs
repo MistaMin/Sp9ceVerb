@@ -19,7 +19,14 @@ use openplugin::targets::shell::{self, ShellInstance};
 use std::ffi::c_void;
 use std::sync::Arc;
 
+#[cfg(target_os = "macos")]
 openplugin::targets::export_shell!(OnePlugin);
+
+#[cfg(not(target_os = "macos"))]
+openplugin::targets::export_shell!(OnePlugin, editor = crate::gui::make_editor);
+
+#[cfg(not(target_os = "macos"))]
+pub use openplugin::targets::shell::OpEditorHost;
 
 /// The shared state of a live instance, by the pointer `op_shell_create` returned.
 pub fn shared_for(instance: *const c_void) -> Option<Arc<Shared>> {

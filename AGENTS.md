@@ -16,18 +16,19 @@ Sp9ceVerb, a reverb plugin with nine spaces on one engine. CLAP id
 - `plugin`: `plugin.rs` implements `openplugin::Plugin` and the lock-free state
   shared with the editor. `gui/` is the editor (layout and input in `mod.rs`,
   the three displays in `visual.rs`, controls in `widgets.rs`, Core Text
-  lettering in `text.rs`). `cocoa.rs` is the `NSView`. `clap_host.rs` exports
-  `clap_entry`: the SDK's CLAP adapter does the audio side, and four hooks on
-  its plugin object add the `clap.gui` extension and carry editor gestures.
-  `presets.rs` holds the files of `presets/`, embedded by `build.rs`; the
-  editor's preset bar and browser load them as ordinary parameter gestures.
-  `lv2_host.rs` is the LV2 plugin and its editor on that same C ABI, with
-  the parameters as control ports from port 4; it also writes the bundle's
-  two `.ttl` files from the parameter table (`sp9ceverb-lv2-ttl`). The LV2
-  name in `lv2_host::URI` is fixed for good.
-  `shell_host.rs` is the C ABI the SDK's VST3, AU and AAX shells link:
-  `op_shell_*` (audio and tail, the SDK's `export_shell!`) and `op_editor_*`
-  (the same editor, gestures sent to the host on the main thread).
+  lettering in `text.rs` on macOS and GoodLookinDri's bundled Inter on Windows
+  and Linux). `cocoa.rs` is the macOS `NSView`; Windows and Linux use the SDK's
+  Win32 and X11 editor views through `openplugin::core::Editor`. `clap_host.rs`
+  exports `clap_entry` on macOS (the SDK's CLAP adapter plus four hooks for
+  `clap.gui` and gestures), while Windows and Linux use `export_clap!` with
+  `gui::make_editor`. `presets.rs` holds the files of `presets/`, embedded by
+  `build.rs`; the editor's preset bar and browser load them as ordinary
+  parameter gestures. `lv2_host.rs` is the LV2 plugin and its editor on that
+  same C ABI (`ui:CocoaUI`, `ui:WindowsUI`, `ui:X11UI` with `ui:idleInterface`),
+  with the parameters as control ports from port 4; it also writes the bundle's
+  two `.ttl` files from the parameter table (`sp9ceverb-lv2-ttl`). The LV2 name
+  in `lv2_host::URI` is fixed for good. `shell_host.rs` is the C ABI the SDK's
+  VST3, AU and AAX shells link: `op_shell_*` and `op_editor_*`.
 
 ## Constraints
 
@@ -79,6 +80,28 @@ cd plugin && . ../scripts/sdk_env.sh && cargo_sdk test --release
 scripts/cargo_sdk <cargo args>          # the same patches, for tools that run cargo (the test runner, its hooks)
 clap-validator validate dist/Sp9ceVerb.clap
 ```
+
+Windows x64 (PowerShell, MSVC):
+
+```powershell
+cargo test --workspace --release
+cd plugin; ..\scripts\cargo_sdk.ps1 test --release
+.\scripts\build_windows.ps1 [-Install]  # CLAP, LV2 and VST3 into dist\windows; -Install copies to user folders only
+```
+
+Linux x86_64:
+
+```sh
+cargo test --workspace --release
+cd plugin && ../scripts/cargo_sdk test --release
+scripts/build_linux.sh [--install]      # CLAP, LV2 and VST3 into dist/linux; --install copies to ~/.clap, ~/.lv2, ~/.vst3
+lv2_validate dist/linux/Sp9ceVerb.lv2/manifest.ttl dist/linux/Sp9ceVerb.lv2/Sp9ceVerb.ttl
+clap-validator validate dist/linux/Sp9ceVerb.clap
+```
+
+Release installers for Windows and Linux are built by `.github/workflows/native-builds.yml`
+(`scripts/windows.iss` for the unsigned Inno Setup installer on Windows, and a
+`.tar.gz` with top-level `usr/lib/{vst3,clap,lv2}` on Linux).
 
 The plugin builds against OpenPluginSDK 1.0.0-beta, which carries GoodLookinDri
 (0.2.1) in its tree. `shell_host.rs` exports the shells' audio ABI with the

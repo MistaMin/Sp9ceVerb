@@ -77,7 +77,7 @@ fn tail_follows_the_decay_the_echoes_infinite_and_chaos() {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows, target_os = "linux"))]
 #[test]
 fn editor_reports_size_and_tolerates_null() {
     unsafe {

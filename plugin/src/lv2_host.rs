@@ -180,12 +180,16 @@ pub unsafe extern "C" fn lv2_descriptor(index: u32) -> *const Lv2Descriptor {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows, target_os = "linux"))]
 pub use ui::*;
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows, target_os = "linux"))]
 mod ui {
     use super::*;
+    #[cfg(target_os = "linux")]
+    use crate::shell_host::{op_editor_fd, op_editor_pump};
+    #[cfg(any(windows, target_os = "linux"))]
+    use crate::shell_host::op_editor_scale;
     use crate::shell_host::{
         op_editor_attach, op_editor_bind, op_editor_create, op_editor_destroy, op_editor_set_plain, op_editor_size, op_editor_view,
         OpEditorHost,
@@ -224,6 +228,15 @@ mod ui {
         ui_resize: Option<unsafe extern "C" fn(handle: *mut c_void, width: i32, height: i32) -> i32>,
     }
 
+    #[cfg(target_os = "linux")]
+    #[repr(C)]
+    struct IdleInterface {
+        idle: Option<unsafe extern "C" fn(handle: *mut c_void) -> i32>,
+    }
+
+    #[cfg(target_os = "linux")]
+    static IDLE: IdleInterface = IdleInterface { idle: Some(ui_idle) };
+
     /// What the editor's callbacks need. Boxed, so its address stays put.
     struct Link {
         write: Option<WriteFn>,
@@ -234,6 +247,10 @@ mod ui {
     struct Ui {
         editor: *mut c_void,
         _link: Box<Link>,
+        #[cfg(target_os = "linux")]
+        idling: bool,
+        #[cfg(target_os = "linux")]
+        closing: bool,
     }
 
     unsafe extern "C" fn begin_edit(context: *mut c_void, index: u32) {
@@ -260,6 +277,23 @@ mod ui {
             // Protocol 0 is a float control port.
             write(link.controller, AUDIO_PORTS as u32 + index, 4, 0, &value as *const f32 as *const c_void);
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    unsafe extern "C" fn ui_idle(handle: *mut c_void) -> i32 {
+        let Some(ui) = (handle as *mut Ui).as_mut() else { return 1 };
+        if ui.idling {
+            return 0;
+        }
+        ui.idling = true;
+        op_editor_pump(ui.editor);
+        ui.idling = false;
+        if ui.closing {
+            let ui = Box::from_raw(handle as *mut Ui);
+            op_editor_destroy(ui.editor);
+            return 1;
+        }
+        i32::from(op_editor_fd(ui.editor) < 0)
     }
 
     unsafe extern "C" fn ui_instantiate(
@@ -292,6 +326,11 @@ mod ui {
             }
             next = next.add(1);
         }
+        // Windows and X11 views are child windows and require a host parent.
+        #[cfg(any(windows, target_os = "linux"))]
+        if parent.is_null() {
+            return std::ptr::null_mut();
+        }
         let link = Box::new(Link { write, controller, touch });
         let host = OpEditorHost {
             context: &*link as *const Link as *mut c_void,
@@ -309,24 +348,59 @@ mod ui {
                 op_editor_bind(editor, inst.shell);
             }
         }
+        #[cfg(target_os = "macos")]
         if !parent.is_null() {
             op_editor_attach(editor, parent);
+        }
+        #[cfg(any(windows, target_os = "linux"))]
+        if op_editor_attach(editor, parent) == 0 {
+            op_editor_destroy(editor);
+            return std::ptr::null_mut();
+        }
+        let raw_view = op_editor_view(editor);
+        #[cfg(any(windows, target_os = "linux"))]
+        if raw_view.is_null() {
+            op_editor_destroy(editor);
+            return std::ptr::null_mut();
         }
         if let Some(r) = resize.as_ref() {
             let (mut w, mut h) = (0u32, 0u32);
             if let (Some(f), 1) = (r.ui_resize, op_editor_size(&mut w, &mut h)) {
-                f(r.handle, w as i32, h as i32);
+                #[cfg(target_os = "macos")]
+                let (rw, rh) = (w as i32, h as i32);
+                #[cfg(any(windows, target_os = "linux"))]
+                let (rw, rh) = {
+                    let s = op_editor_scale(editor);
+                    let s = if s.is_finite() && s > 0.0 { s } else { 1.0 };
+                    ((f64::from(w) * s).round() as i32, (f64::from(h) * s).round() as i32)
+                };
+                f(r.handle, rw, rh);
             }
         }
         if !widget.is_null() {
-            *widget = op_editor_view(editor);
+            *widget = raw_view;
         }
-        Box::into_raw(Box::new(Ui { editor, _link: link })) as *mut c_void
+        Box::into_raw(Box::new(Ui {
+            editor,
+            _link: link,
+            #[cfg(target_os = "linux")]
+            idling: false,
+            #[cfg(target_os = "linux")]
+            closing: false,
+        })) as *mut c_void
     }
 
     unsafe extern "C" fn ui_cleanup(handle: *mut c_void) {
         if handle.is_null() {
             return;
+        }
+        #[cfg(target_os = "linux")]
+        {
+            let ui = &mut *(handle as *mut Ui);
+            if ui.idling {
+                ui.closing = true;
+                return;
+            }
         }
         let ui = Box::from_raw(handle as *mut Ui);
         op_editor_destroy(ui.editor);
@@ -341,7 +415,12 @@ mod ui {
         op_editor_set_plain(ui.editor, (port - AUDIO_PORTS) as u32, *(buffer as *const f32));
     }
 
-    unsafe extern "C" fn ui_extension_data(_uri: *const c_char) -> *const c_void {
+    unsafe extern "C" fn ui_extension_data(uri: *const c_char) -> *const c_void {
+        #[cfg(target_os = "linux")]
+        if !uri.is_null() && CStr::from_ptr(uri).to_bytes() == b"http://lv2plug.in/ns/extensions/ui#idleInterface" {
+            return &IDLE as *const IdleInterface as *const c_void;
+        }
+        let _ = uri;
         std::ptr::null()
     }
 
@@ -361,6 +440,18 @@ mod ui {
         } else {
             std::ptr::null()
         }
+    }
+}
+
+fn ui_class() -> Option<&'static str> {
+    if cfg!(target_os = "macos") {
+        Some("ui:CocoaUI")
+    } else if cfg!(windows) {
+        Some("ui:WindowsUI")
+    } else if cfg!(target_os = "linux") {
+        Some("ui:X11UI")
+    } else {
+        None
     }
 }
 
@@ -384,8 +475,8 @@ pub fn manifest_ttl() -> String {
     out.push_str("@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n");
     out.push_str("@prefix ui:   <http://lv2plug.in/ns/extensions/ui#> .\n\n");
     let _ = writeln!(out, "<{URI}>\n    a lv2:Plugin ;\n    lv2:binary <{binary}> ;\n    rdfs:seeAlso <{BINARY}.ttl> .");
-    if cfg!(target_os = "macos") {
-        let _ = writeln!(out, "\n<{URI}#ui>\n    a ui:CocoaUI ;\n    ui:binary <{binary}> ;\n    rdfs:seeAlso <{BINARY}.ttl> .");
+    if let Some(class) = ui_class() {
+        let _ = writeln!(out, "\n<{URI}#ui>\n    a {class} ;\n    ui:binary <{binary}> ;\n    rdfs:seeAlso <{BINARY}.ttl> .");
     }
     out
 }
@@ -432,7 +523,7 @@ pub fn plugin_ttl() -> String {
     let _ = writeln!(out, "    lv2:minorVersion {} ;", env!("CARGO_PKG_VERSION_MINOR"));
     let _ = writeln!(out, "    lv2:microVersion {} ;", env!("CARGO_PKG_VERSION_PATCH"));
     out.push_str("    lv2:optionalFeature lv2:hardRTCapable ;\n");
-    if cfg!(target_os = "macos") {
+    if ui_class().is_some() {
         let _ = writeln!(out, "    ui:ui <{URI}#ui> ;");
     }
     out.push_str("    lv2:port\n");
@@ -492,10 +583,19 @@ pub fn plugin_ttl() -> String {
         out.truncate(trimmed);
         out.push_str(if i + 1 == count { " ] .\n" } else { " ] ,\n" });
     }
-    if cfg!(target_os = "macos") {
+    if let Some(class) = ui_class() {
         let _ = writeln!(out, "\n<{URI}#ui>");
-        out.push_str("    a ui:CocoaUI ;\n");
-        out.push_str("    lv2:optionalFeature <http://lv2plug.in/ns/ext/instance-access> , ui:parent , ui:touch , ui:resize , ui:noUserResize .\n");
+        let _ = writeln!(out, "    a {class} ;");
+        if cfg!(target_os = "linux") {
+            out.push_str("    lv2:requiredFeature ui:idleInterface , ui:parent ;\n");
+            out.push_str("    lv2:optionalFeature <http://lv2plug.in/ns/ext/instance-access> , ui:touch , ui:resize , ui:noUserResize ;\n");
+            out.push_str("    lv2:extensionData ui:idleInterface .\n");
+        } else if cfg!(windows) {
+            out.push_str("    lv2:requiredFeature ui:parent ;\n");
+            out.push_str("    lv2:optionalFeature <http://lv2plug.in/ns/ext/instance-access> , ui:touch , ui:resize , ui:noUserResize .\n");
+        } else {
+            out.push_str("    lv2:optionalFeature <http://lv2plug.in/ns/ext/instance-access> , ui:touch , ui:resize , ui:noUserResize .\n");
+        }
     }
     // The scale points use rdf:value.
     out.replacen("@prefix rdfs:", "@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix rdfs:", 1)

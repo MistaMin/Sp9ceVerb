@@ -27,8 +27,9 @@ presets are unchanged, and sessions from 1.0.1-Beta open with every value.
 - Three displays of the same signal: a 3D decay surface, an ocean of waves and
   an orbit view, with a stereo output meter.
 - 38 factory presets, chosen from the preset bar or the browser.
-- CLAP, VST3, Audio Unit, LV2 and AAX, each a universal binary for Apple
-  silicon and Intel Macs.
+- CLAP, VST3, Audio Unit, LV2 and AAX on macOS (universal binaries for Apple
+  silicon and Intel Macs), plus CLAP, VST3 and LV2 on Windows x64 and Linux
+  x86_64.
 - The tail length is reported to the host, so exports keep the ring-out
   (CLAP, VST3 and Audio Unit).
 - Chaos: in-loop nonlinearity, governed self-oscillation, pitch drift and
@@ -48,9 +49,24 @@ with PACE Eden for Pro Tools. The disk image holds the same installer with the
 manual and the licence texts. Checksums are on the
 [release page](https://github.com/MistaMin/Sp9ceVerb/releases/tag/v1.1-Beta).
 
-This is a beta. There is no Windows or Linux build yet and no standalone
-application in this release. The AAX passes Avid's validator; 1.0.1-Beta was tested
-in Pro Tools 2025.10, and 1.1-Beta has not been tested in Pro Tools yet.
+**Windows 10 or later, x64:**
+[Sp9ceVerb-1.1-Beta-windows-x64-setup.exe](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1-Beta/Sp9ceVerb-1.1-Beta-windows-x64-setup.exe)
+
+**Linux x86_64:**
+[Sp9ceVerb-1.1-Beta-linux-x86_64.tar.gz](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1-Beta/Sp9ceVerb-1.1-Beta-linux-x86_64.tar.gz)
+
+The Windows installer offers **CLAP, VST3 and LV2** (installed under
+`Common Files\CLAP`, `Common Files\VST3` and `Common Files\LV2`) and is
+**unsigned** in this beta, so Windows SmartScreen will warn before running it.
+The Linux archive contains `usr/lib/clap`, `usr/lib/vst3`, `usr/lib/lv2` and
+the licence texts; unpack to `/` for a system install or copy the bundles into
+`~/.clap`, `~/.vst3` and `~/.lv2`.
+
+This is a beta. There is no standalone application and no Windows AAX in this
+release. The Windows and Linux builds pass unit tests and format validators,
+but have not yet been tested in DAW hosts. On macOS, the AAX passes Avid's
+validator; 1.0.1-Beta was tested in Pro Tools 2025.10, and 1.1-Beta has not
+been tested in Pro Tools yet.
 
 ## User guide
 
@@ -77,6 +93,8 @@ in [presets/README.md](presets/README.md).
 
 ## Build from source
 
+macOS (universal arm64 and x86_64):
+
 ```sh
 cargo test --workspace --release      # engine tests, no SDK needed
 scripts/build.sh                      # CLAP and LV2 into dist/
@@ -84,13 +102,32 @@ scripts/build.sh --install            # also copy them to ~/Library/Audio/Plug-I
 scripts/build_shells.sh               # VST3, Audio Unit and AAX into dist/
 ```
 
-Rust is required. OpenPluginSDK (1.0.0-beta, with GoodLookinDri in its tree) is found at build
-time (a `Dependencies` folder next to or above this one, or the `OPENPLUGIN_SDK`
-variable). `scripts/build_shells.sh` also needs the VST3 SDK,
-the AudioUnitSDK and, for AAX, the Avid AAX SDK. Pro Tools only loads an AAX
-that is signed (`scripts/sign_aax.sh`). The builds are universal and need the
-Rust targets `aarch64-apple-darwin` and `x86_64-apple-darwin`;
-`SP9CE_ARCHS=arm64` builds one architecture.
+Windows x64 (PowerShell, Visual Studio C++ Build Tools):
+
+```powershell
+cargo test --workspace --release
+cd plugin; ..\scripts\cargo_sdk.ps1 test --release
+.\scripts\build_windows.ps1           # CLAP, LV2 and VST3 into dist\windows
+.\scripts\build_windows.ps1 -Install  # also copy into user plug-in folders
+```
+
+Linux x86_64:
+
+```sh
+cargo test --workspace --release
+cd plugin && ../scripts/cargo_sdk test --release
+scripts/build_linux.sh                # CLAP, LV2 and VST3 into dist/linux
+scripts/build_linux.sh --install      # also copy into ~/.clap, ~/.lv2 and ~/.vst3
+```
+
+Rust is required. OpenPluginSDK (1.0.0-beta, with GoodLookinDri in its tree) is
+found at build time (a `Dependencies` folder next to or above this one, or the
+`OPENPLUGIN_SDK` variable). Building VST3 also needs the VST3 SDK (`VST3_SDK`);
+on macOS `scripts/build_shells.sh` also needs the AudioUnitSDK and, for AAX,
+the Avid AAX SDK. Pro Tools only loads an AAX that is signed
+(`scripts/sign_aax.sh`). macOS builds are universal and need the Rust targets
+`aarch64-apple-darwin` and `x86_64-apple-darwin`; `SP9CE_ARCHS=arm64` builds
+one architecture.
 
 How the repository is laid out:
 

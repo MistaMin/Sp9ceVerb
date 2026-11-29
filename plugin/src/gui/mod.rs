@@ -855,3 +855,72 @@ impl Editor {
         &self.frame
     }
 }
+
+/// Adapts [`Editor`] to OpenPluginSDK's [`openplugin::core::Editor`] trait for
+/// the SDK's Win32 and X11 editor views (CLAP, VST3 and LV2 on Windows and Linux).
+#[cfg(any(windows, target_os = "linux"))]
+struct PluginEditor {
+    editor: Editor,
+    detached: Arc<Shared>,
+}
+
+#[cfg(any(windows, target_os = "linux"))]
+impl PluginEditor {
+    fn new(host: openplugin::core::EditorHost) -> Self {
+        let detached = Shared::new();
+        let mut editor = Editor::new(detached.clone());
+        editor.sink = Some(Box::new(move |event| match event {
+            GuiEvent::Begin(i) => host.begin(i),
+            GuiEvent::Value(i, v) => host.perform(i, v),
+            GuiEvent::End(i) => host.end(i),
+        }));
+        Self { editor, detached }
+    }
+}
+
+#[cfg(any(windows, target_os = "linux"))]
+impl openplugin::core::Editor for PluginEditor {
+    fn size(&self) -> (u32, u32) {
+        (WIDTH as u32, HEIGHT as u32)
+    }
+
+    fn bind(&mut self, state: Option<openplugin::core::EditorState>) {
+        let shared = state.and_then(|s| s.downcast::<Shared>().ok()).unwrap_or_else(|| self.detached.clone());
+        self.editor.rebind(shared);
+    }
+
+    fn param_changed(&mut self, index: usize, plain: f32) {
+        self.editor.host_value(index, plain);
+    }
+
+    fn tick(&mut self, dt: f32) {
+        self.editor.tick(dt);
+    }
+
+    fn render(&mut self, scale: f32) -> openplugin::core::Frame<'_> {
+        let fb = self.editor.render(scale.clamp(1.0, 3.0));
+        openplugin::core::Frame::new(&fb.pixels, fb.width, fb.height)
+    }
+
+    fn mouse_down(&mut self, x: f32, y: f32, clicks: u32) {
+        self.editor.mouse_down(x, y, clicks);
+    }
+
+    fn mouse_move(&mut self, x: f32, y: f32) {
+        self.editor.mouse_move(x, y);
+    }
+
+    fn mouse_up(&mut self, _x: f32, _y: f32) {
+        self.editor.mouse_up();
+    }
+
+    fn wheel(&mut self, x: f32, y: f32, dy: f32) {
+        self.editor.wheel(x, y, dy);
+    }
+}
+
+/// [`openplugin::core::EditorFactory`] for the Windows and Linux format bridges.
+#[cfg(any(windows, target_os = "linux"))]
+pub fn make_editor(host: openplugin::core::EditorHost) -> Option<Box<dyn openplugin::core::Editor>> {
+    Some(Box::new(PluginEditor::new(host)))
+}

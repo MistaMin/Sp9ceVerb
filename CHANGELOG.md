@@ -17,6 +17,9 @@
   Above 384 kHz it used to run as if at 384 kHz, with every time and
   frequency off.
 - Hosts show the version as `1.1.0-beta`.
+- Added native Windows x64 and Linux x86_64 builds (CLAP, VST3 and LV2) with
+  the full editor using OpenPluginSDK's Win32 and X11 views and bundled Inter
+  (OFL) lettering; macOS rendering is unchanged.
 
 ## 1.0.1-Beta - 2026-11-22
 
