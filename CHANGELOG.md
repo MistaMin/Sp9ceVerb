@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1-Beta - 2026-11-29
 
 - Built on OpenPluginSDK 1.0.0-beta, which carries GoodLookinDri in its tree.
   The VST3, Audio Unit and AAX shells speak its shell ABI 10. The sound, the
@@ -17,9 +17,10 @@
   Above 384 kHz it used to run as if at 384 kHz, with every time and
   frequency off.
 - Hosts show the version as `1.1.0-beta`.
-- Added native Windows x64 and Linux x86_64 builds (CLAP, VST3 and LV2) with
-  the full editor using OpenPluginSDK's Win32 and X11 views and bundled Inter
-  (OFL) lettering; macOS rendering is unchanged.
+- New platforms: Windows x64 (an unsigned installer) and Linux x86_64 (a
+  tarball), as CLAP, VST3 and LV2, with the full editor. Its lettering there
+  is Inter, bundled under the SIL Open Font License; macOS keeps Avenir Next
+  and looks exactly as before.
 
 ## 1.0.1-Beta - 2026-11-22
 

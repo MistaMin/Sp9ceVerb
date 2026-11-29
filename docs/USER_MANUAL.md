@@ -28,17 +28,18 @@ Where the design came from is stated in `docs/PROVENANCE.md`.
 
 ## 2. System requirements
 
-- A Mac with Apple silicon or an Intel processor. Every format is a universal
-  binary (arm64 and x86_64).
-- macOS 11.0 or later.
+- macOS 11.0 or later, on Apple silicon or an Intel processor. Every macOS
+  format is a universal binary (arm64 and x86_64).
+- Or Windows 10 or later, x64, or Linux on x86_64 with an X11 display (or
+  XWayland). On Windows and Linux the formats are CLAP, VST3 and LV2.
 - Any sample rate up to 768 kHz: from 1 kHz as CLAP, LV2 and Audio Unit,
   from 8 kHz as VST3 and AAX. Times and frequencies follow the real rate.
 - A host that loads CLAP, VST3, Audio Unit (effect), LV2 or AAX plugins.
-- The editor uses Cocoa and Core Text, so it is macOS only.
-- Windows and Linux are not supported in this release, and there is no
-  standalone application.
+- There is no standalone application.
 
 ## 3. Installing
+
+### macOS
 
 Run `Sp9ceVerb-1.1-Beta-macos.pkg`. The installer offers one choice per format
 and installs to the system-wide folders:
@@ -58,6 +59,21 @@ CLAP id is `com.opengrid.sp9ceverb`, and the LV2 is
 `1.1.0-beta`.
 
 To uninstall, delete the bundles from the folders above.
+
+### Windows
+
+Run `Sp9ceVerb-1.1-Beta-windows-x64-setup.exe` and choose the formats. It
+installs the VST3, CLAP and LV2 to `Common Files\VST3`, `Common Files\CLAP`
+and `Common Files\LV2` under `C:\Program Files`. The installer is not signed
+in this beta, so Windows SmartScreen warns before it runs. Uninstall it from
+the Windows Settings app.
+
+### Linux
+
+Unpack `Sp9ceVerb-1.1-Beta-linux-x86_64.tar.gz`. It holds `usr/lib/clap`,
+`usr/lib/vst3` and `usr/lib/lv2`: copy their contents to `~/.clap`, `~/.vst3`
+and `~/.lv2` for your user, or to `/usr/lib/clap`, `/usr/lib/vst3` and
+`/usr/lib/lv2` for every user. To uninstall, delete what you copied.
 
 ## 4. Controls
 
@@ -288,8 +304,12 @@ general room acoustics and common mixing practice (`presets/README.md`).
 | CLAP | With the editor. Passes clap-validator. |
 | VST3 | With the editor. Has a bypass parameter, which hosts use for their own bypass switch. |
 | Audio Unit | Effect (`aufx`) with the editor. Passes `auval`. |
-| LV2 | With the editor, in hosts that show Cocoa editors; other hosts show their own controls for the 54 parameters. The host saves the parameters as control ports. |
+| LV2 | With the editor, in hosts that show Cocoa (macOS), Windows or X11 (Linux) editors; other hosts show their own controls for the 54 parameters. The host saves the parameters as control ports. |
 | AAX | With the editor, Developer ID signed and PACE signed. Passes Avid's AAX Validator. Not yet tested inside Pro Tools. |
+
+On Windows and Linux the editor is the same, with its lettering in Inter
+instead of Avenir Next. The Windows and Linux builds pass the format
+validators but have not yet been tested in DAW hosts.
 
 VST3 and Audio Unit hosts show values as text (`Concert Hall`, `7.46 s`).
 The plugin processes a stereo input to a stereo output. Session state (all
