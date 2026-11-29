@@ -27,7 +27,7 @@ if ($args.Count -lt 1) {
 }
 $sdk = (Find-Sdk) -replace '\\', '/'
 $sub = $args[0]
-$rest = if ($args.Count -gt 1) { $args[1..($args.Count - 1)] } else { @() }
+$rest = @(if ($args.Count -gt 1) { $args[1..($args.Count - 1)] })
 & cargo $sub `
     --config "patch.crates-io.openplugin.path='$sdk/crates/openplugin'" `
     --config "patch.crates-io.goodlookindri-shell.path='$sdk/crates/goodlookindri/shell'" `

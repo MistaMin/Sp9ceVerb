@@ -222,9 +222,9 @@ jobs:
           ls -lh "$name" "$name.sha256"
           cat "$name.sha256"
           echo "=== Shared library dependencies and max GLIBC ==="
-          for bin in ../stage/usr/lib/clap/Sp9ceVerb.clap \
-                     ../stage/usr/lib/lv2/Sp9ceVerb.lv2/Sp9ceVerb.so \
-                     ../stage/usr/lib/vst3/Sp9ceVerb.vst3/Contents/x86_64-linux/Sp9ceVerb.so; do
+          for bin in ../../stage/usr/lib/clap/Sp9ceVerb.clap \
+                     ../../stage/usr/lib/lv2/Sp9ceVerb.lv2/Sp9ceVerb.so \
+                     ../../stage/usr/lib/vst3/Sp9ceVerb.vst3/Contents/x86_64-linux/Sp9ceVerb.so; do
             echo "-- $bin"
             ldd "$bin"
             echo "max glibc: $(objdump -T "$bin" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)"
