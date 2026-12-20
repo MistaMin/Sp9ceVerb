@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1-Beta - 2026-12-20
+
+- Four common controls have new names in the host and the editor: Reverb Time
+  is Verb Tail (VERB TAIL), Bass X-Over is Bass Freq (BASS FREQ), Bass RT is
+  Bass Decay (BASS DECAY), and HF Damping is Rolloff (ROLLOFF).
+- Ranges, defaults, parameter ids and behaviour are unchanged, and presets and
+  sessions saved with 1.1-Beta keep their values.
+- Hosts show the version as `1.1.1-beta`.
+
 ## 1.1-Beta - 2026-11-29
 
 - Built on OpenPluginSDK 1.0.0-beta, which carries GoodLookinDri in its tree.

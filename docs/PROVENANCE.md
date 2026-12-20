@@ -33,8 +33,8 @@ From those measurements this project took:
 - the parameter set and its ranges, as a product brief.
 
 It deliberately did not take the measured delay times, and it does not
-reproduce the measured reverb's quirks: here Reverb Time is the 60 dB decay
-time, Bass RT lengthens only the low band, and HF Damping acts inside the
+reproduce the measured reverb's quirks: here Verb Tail is the 60 dB decay
+time, Bass Decay lengthens only the low band, and Rolloff acts inside the
 decay loop.
 
 Ambience and Chaos were designed from written specifications, not from

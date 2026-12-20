@@ -142,7 +142,7 @@ fn short_label(id: ParamId) -> &'static str {
     use ParamId::*;
     match id {
         Mix => "MIX", Predelay => "PREDELAY", Diffusion => "DIFFUSION", Shape => "SHAPE",
-        ReverbTime => "REVERB TIME", BassXover => "BASS X-OVER", BassRt => "BASS RT", HfDamp => "HF DAMP",
+        ReverbTime => "VERB TAIL", BassXover => "BASS FREQ", BassRt => "BASS DECAY", HfDamp => "ROLLOFF",
         Width => "WIDTH", Level => "LEVEL", Pattern => "PATTERN", Reverse => "REVERSE",
         Randomize => "RANDOMIZE", RoomScale => "SCALE", EarlyPredelay => "EARLY PRE", TailPredelay => "TAIL PRE",
         Spin => "SPIN", Wander => "WANDER", TapSlope => "TAP SLOPE",

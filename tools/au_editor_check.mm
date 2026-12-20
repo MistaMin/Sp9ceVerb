@@ -64,7 +64,7 @@ int main() {
         spin(0.3);
 
         AudioUnitParameterValue before = 0, after = 0, mode = -1;
-        AudioUnitGetParameter(unit, 5, kAudioUnitScope_Global, 0, &before); // Reverb Time
+        AudioUnitGetParameter(unit, 5, kAudioUnitScope_Global, 0, &before); // Verb Tail
         // "Next preset": the right arrow of the preset bar, 84 points from the top.
         NSPoint at = NSMakePoint(670, view.frame.size.height - 84);
         for (NSEventType type : {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseUp}) {

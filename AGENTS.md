@@ -75,7 +75,7 @@ scripts/build_shells.sh [--install] [--check]   # VST3, AU, AAX; --check clicks 
 scripts/build_shells.sh --check-only            # the same checks on what is already built; builds nothing
 auval -v aufx Sp9v OpGd
 scripts/sign_aax.sh [--install]         # settings in scripts/signing.local.env (untracked)
-scripts/package.sh <1.1-Beta>           # the signed, notarized .pkg and .dmg in dist/release (after the builds and the manual)
+scripts/package.sh <1.1.1-Beta>         # the signed, notarized .pkg and .dmg in dist/release (after the builds and the manual)
 cd plugin && . ../scripts/sdk_env.sh && cargo_sdk test --release
 scripts/cargo_sdk <cargo args>          # the same patches, for tools that run cargo (the test runner, its hooks)
 clap-validator validate dist/Sp9ceVerb.clap
@@ -135,6 +135,6 @@ Measurement: `cargo build --release -p sp9ce-engine --example probe`, then
   binaries (arm64 and x86_64) of CLAP, VST3, Audio Unit, LV2 and AAX. The
   owner decided against shipping the standalone. 0.1.0 was arm64 only and had
   no LV2.
-- Versions: `plugin/Cargo.toml` holds the full version (`1.1.0-beta`), which
-  hosts show. Bundle `Info.plist` files get the numbers alone (`1.1.0`).
-  Documents, the tag and the file names use the owner's wording (`1.1-Beta`).
+- Versions: `plugin/Cargo.toml` holds the full version (`1.1.1-beta`), which
+  hosts show. Bundle `Info.plist` files get the numbers alone (`1.1.1`).
+  Documents, the tag and the file names use the owner's wording (`1.1.1-Beta`).

@@ -1,5 +1,5 @@
 ; Windows installer (unsigned). Built by .github/workflows/native-builds.yml:
-;   ISCC -DVersion=1.1-Beta -DArt=<folder holding Sp9ceVerb.{vst3,clap,lv2}> scripts\windows.iss
+;   ISCC -DVersion=1.1.1-Beta -DArt=<folder holding Sp9ceVerb.{vst3,clap,lv2}> scripts\windows.iss
 [Setup]
 AppId=com.opengrid.sp9ceverb
 AppName=Sp9ceVerb

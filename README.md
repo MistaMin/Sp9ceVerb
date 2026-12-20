@@ -16,12 +16,12 @@ share one signal path, and the editor shows the reverb as it works.
 
 *The pictures are rendered from the plugin's own editor code by `sp9ceverb-preview`.*
 
-## Version 1.1-Beta
+## Version 1.1.1-Beta
 
-The same sound on a new plugin foundation. It runs at the host's real sample
-rate up to 768 kHz, the VST3 has a bypass parameter for the host's own bypass
-switch, and VST3 and Audio Unit hosts show values as text. The sound and the
-presets are unchanged, and sessions from 1.0.1-Beta open with every value.
+A naming release. Four common controls have clearer names in the host and the
+editor: Reverb Time is **Verb Tail**, Bass X-Over is **Bass Freq**, Bass RT is
+**Bass Decay**, and HF Damping is **Rolloff**. Ranges, defaults and behaviour
+are unchanged, and presets and sessions keep their values.
 
 - Nine spaces, each with its own controls below ten shared ones.
 - Three displays of the same signal: a 3D decay surface, an ocean of waves and
@@ -38,22 +38,22 @@ presets are unchanged, and sessions from 1.0.1-Beta open with every value.
 ## Download
 
 **macOS 11 or later, Apple silicon and Intel:**
-[Sp9ceVerb-1.1-Beta-macos.pkg](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1-Beta/Sp9ceVerb-1.1-Beta-macos.pkg) ·
-[Sp9ceVerb-1.1-Beta-macos.dmg](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1-Beta/Sp9ceVerb-1.1-Beta-macos.dmg) ·
-[User manual (PDF)](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1-Beta/Sp9ceVerb-User-Manual.pdf)
+[Sp9ceVerb-1.1.1-Beta-macos.pkg](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1.1-Beta/Sp9ceVerb-1.1.1-Beta-macos.pkg) ·
+[Sp9ceVerb-1.1.1-Beta-macos.dmg](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1.1-Beta/Sp9ceVerb-1.1.1-Beta-macos.dmg) ·
+[User manual (PDF)](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1.1-Beta/Sp9ceVerb-User-Manual.pdf)
 
 The installer offers **CLAP, VST3, Audio Unit, LV2 and AAX**, one choice per
 format.
 It is signed with Developer ID and notarized by Apple, and the AAX is signed
 with PACE Eden for Pro Tools. The disk image holds the same installer with the
 manual and the licence texts. Checksums are on the
-[release page](https://github.com/MistaMin/Sp9ceVerb/releases/tag/v1.1-Beta).
+[release page](https://github.com/MistaMin/Sp9ceVerb/releases/tag/v1.1.1-Beta).
 
 **Windows 10 or later, x64:**
-[Sp9ceVerb-1.1-Beta-windows-x64-setup.exe](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1-Beta/Sp9ceVerb-1.1-Beta-windows-x64-setup.exe)
+[Sp9ceVerb-1.1.1-Beta-windows-x64-setup.exe](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1.1-Beta/Sp9ceVerb-1.1.1-Beta-windows-x64-setup.exe)
 
 **Linux x86_64:**
-[Sp9ceVerb-1.1-Beta-linux-x86_64.tar.gz](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1-Beta/Sp9ceVerb-1.1-Beta-linux-x86_64.tar.gz)
+[Sp9ceVerb-1.1.1-Beta-linux-x86_64.tar.gz](https://github.com/MistaMin/Sp9ceVerb/releases/download/v1.1.1-Beta/Sp9ceVerb-1.1.1-Beta-linux-x86_64.tar.gz)
 
 The Windows installer offers **CLAP, VST3 and LV2** (installed under
 `Common Files\CLAP`, `Common Files\VST3` and `Common Files\LV2`) and is
@@ -65,7 +65,7 @@ the licence texts; unpack to `/` for a system install or copy the bundles into
 This is a beta. There is no standalone application and no Windows AAX in this
 release. The Windows and Linux builds pass unit tests and format validators,
 but have not yet been tested in DAW hosts. On macOS, the AAX passes Avid's
-validator; 1.0.1-Beta was tested in Pro Tools 2025.10, and 1.1-Beta has not
+validator; 1.0.1-Beta was tested in Pro Tools 2025.10, and 1.1.1-Beta has not
 been tested in Pro Tools yet.
 
 ## User guide

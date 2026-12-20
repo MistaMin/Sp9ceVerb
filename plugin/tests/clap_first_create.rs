@@ -46,7 +46,7 @@ fn host_changes_reach_the_editor_of_the_first_plugin_created() {
         assert!((*plugin).init.unwrap()(plugin));
         let params = (*plugin).get_extension.unwrap()(plugin, c"clap.params".as_ptr()) as *const clap_plugin_params;
 
-        // The host automates Reverb Time to 7.5 s.
+        // The host automates Verb Tail to 7.5 s.
         let rt = info().params.iter().position(|q| q.id == "reverb_time").unwrap();
         let event = In(clap_event_param_value {
             header: clap_event_header {

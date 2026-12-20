@@ -4,7 +4,7 @@
 # manual and licences) and a disk image holding it, notarizes and staples both,
 # and writes SHA256SUMS. Run after scripts/build.sh, scripts/build_shells.sh,
 # scripts/sign_aax.sh and python3 tools/build_user_manual.py.
-#   scripts/package.sh 1.1-Beta
+#   scripts/package.sh 1.1.1-Beta
 # Settings in the environment or scripts/signing.local.env (untracked):
 #   SP9CE_SIGN_IDENTITY     "Developer ID Application: ..."
 #   SP9CE_NOTARY_PROFILE    notarytool keychain profile (default AC_NOTARY)

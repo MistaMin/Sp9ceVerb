@@ -873,7 +873,7 @@ impl Engine {
         // Glide the decay controls (about 60 ms).
         let a_rt = if self.snap { 1.0 } else { 1.0 - (-chunk_s / 0.06).exp() };
         // Ambience: the room decays fast (set by Character) and hands over
-        // to the plateau, which carries the Reverb Time.
+        // to the plateau, which carries the Verb Tail.
         let character = self.params[P::AmbCharacter.index()];
         let tone = self.params[P::AmbTone.index()];
         let ambience = mode == Mode::Ambience;

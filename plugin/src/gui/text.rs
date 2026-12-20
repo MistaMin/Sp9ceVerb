@@ -401,9 +401,9 @@ mod tests {
 
     #[test]
     fn width_cap_height_and_draw_behave_consistently() {
-        let style = Style::for_text("REVERB TIME", 12.0);
+        let style = Style::for_text("VERB TAIL", 12.0);
         assert_eq!(width("", style), 0.0);
-        assert!(width("REVERB TIME", style) > width("REVERB", style));
+        assert!(width("VERB TAIL", style) > width("VERB", style));
         let cap = cap_height(style);
         assert!(cap > 6.0 && cap < 12.0, "unexpected cap height {cap}");
 

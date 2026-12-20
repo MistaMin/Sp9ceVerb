@@ -1,4 +1,4 @@
-# Sp9ceVerb 1.1-Beta User Manual
+# Sp9ceVerb 1.1.1-Beta User Manual
 
 ## 1. What it is
 
@@ -41,7 +41,7 @@ Where the design came from is stated in `docs/PROVENANCE.md`.
 
 ### macOS
 
-Run `Sp9ceVerb-1.1-Beta-macos.pkg`. The installer offers one choice per format
+Run `Sp9ceVerb-1.1.1-Beta-macos.pkg`. The installer offers one choice per format
 and installs to the system-wide folders:
 
 | Format | Installed to |
@@ -56,13 +56,13 @@ Rescan plugins in your host afterwards. The Audio Unit appears as
 "OpenGrid: Sp9ceVerb" (type `aufx`, subtype `Sp9v`, manufacturer `OpGd`); the
 CLAP id is `com.opengrid.sp9ceverb`, and the LV2 is
 `https://opengrid.studio/plugins/sp9ceverb`. Hosts show the version as
-`1.1.0-beta`.
+`1.1.1-beta`.
 
 To uninstall, delete the bundles from the folders above.
 
 ### Windows
 
-Run `Sp9ceVerb-1.1-Beta-windows-x64-setup.exe` and choose the formats. It
+Run `Sp9ceVerb-1.1.1-Beta-windows-x64-setup.exe` and choose the formats. It
 installs the VST3, CLAP and LV2 to `Common Files\VST3`, `Common Files\CLAP`
 and `Common Files\LV2` under `C:\Program Files`. The installer is not signed
 in this beta, so Windows SmartScreen warns before it runs. Uninstall it from
@@ -70,7 +70,7 @@ the Windows Settings app.
 
 ### Linux
 
-Unpack `Sp9ceVerb-1.1-Beta-linux-x86_64.tar.gz`. It holds `usr/lib/clap`,
+Unpack `Sp9ceVerb-1.1.1-Beta-linux-x86_64.tar.gz`. It holds `usr/lib/clap`,
 `usr/lib/vst3` and `usr/lib/lv2`: copy their contents to `~/.clap`, `~/.vst3`
 and `~/.lv2` for your user, or to `/usr/lib/clap`, `/usr/lib/vst3` and
 `/usr/lib/lv2` for every user. To uninstall, delete what you copied.
@@ -108,10 +108,10 @@ space starts from when it does not name the control.
 | Predelay | 0 to 0.2 s | 0.015 s (15 ms) | |
 | Diffusion | 0 to 1 | 0.7 (70%) | |
 | Shape | 12 steps, shown 1 to 12 | step 7 (index 6) | Builds up the onset of the tail. |
-| Reverb Time | 0.1 to 20 s | 1.6 s | The 60 dB decay time. |
-| Bass X-Over (BASS X-OVER) | 20 to 2000 Hz | 250 Hz | Where Bass RT takes over. |
-| Bass RT | 0.1 to 4x | 1.0x | Multiplier on the decay of the low band. |
-| HF Damping (HF DAMP) | 500 to 20000 Hz | 6000 Hz | Acts inside the decay loop. |
+| Verb Tail | 0.1 to 20 s | 1.6 s | The 60 dB decay time. |
+| Bass Freq | 20 to 2000 Hz | 250 Hz | Where Bass Decay takes over. |
+| Bass Decay | 0.1 to 4x | 1.0x | Multiplier on the decay of the low band. |
+| Rolloff | 500 to 20000 Hz | 6000 Hz | Acts inside the decay loop. |
 | Width | 0 to 2 (0 to 200%) | 1.0 (100%) | Side gain is proportional to Width. |
 | Level | 0 to 2 (0 to 200%) | 1.0 (100%) | Linear output level. |
 
@@ -224,9 +224,9 @@ Both spaces expose the same controls and the same defaults.
 ## 5. The tail, Infinite and Chaos
 
 - The plugin tells the host how long the output rings after the input stops
-  (CLAP, VST3 and Audio Unit). That length is the Reverb Time (lengthened by
-  Bass RT above 1x), plus the time the Plate, Chamber and Vintage Plate echoes
-  take to fall 60 dB, plus a small margin of 1.5 s. Hosts use it to keep
+  (CLAP, VST3 and Audio Unit). That length is the Verb Tail (lengthened by
+  Bass Decay above 1x), plus the time the Plate, Chamber and Vintage Plate
+  echoes take to fall 60 dB, plus a small margin of 1.5 s. Hosts use it to keep
   rendering the tail during export.
 - Infinite (Plate, Chamber, Vintage Plate) holds the tail without decay. The
   plugin then reports an infinite tail, and the display shows "DECAY HELD".
@@ -238,7 +238,7 @@ Both spaces expose the same controls and the same defaults.
 - AAX and LV2 do not report a tail length to the host in this release. There,
   let the track play on or extend the clip after the last note so the tail is
   not cut off when bouncing.
-- With long Reverb Time, high Echo Feedback or Infinite on, an insert may keep
+- With long Verb Tail, high Echo Feedback or Infinite on, an insert may keep
   ringing after you stop playback. Turn Infinite off or lower Chaos to let it
   decay.
 

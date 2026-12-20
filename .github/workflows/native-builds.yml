@@ -19,7 +19,7 @@ env:
   SDK_REV: 247999b364e2dac75458713f44e7f50ac17d7008
   VST3_SDK_REF: v3.8.1_build_84
   CLAPVAL: "0.4.1"
-  RELEASE_VERSION: "1.1-Beta"
+  RELEASE_VERSION: "1.1.1-Beta"
 
 jobs:
   windows:
@@ -118,8 +118,8 @@ jobs:
         with:
           name: windows-x64
           path: |
-            Sp9ceVerb/dist/release/Sp9ceVerb-1.1-Beta-windows-x64-setup.exe
-            Sp9ceVerb/dist/release/Sp9ceVerb-1.1-Beta-windows-x64-setup.exe.sha256
+            Sp9ceVerb/dist/release/Sp9ceVerb-1.1.1-Beta-windows-x64-setup.exe
+            Sp9ceVerb/dist/release/Sp9ceVerb-1.1.1-Beta-windows-x64-setup.exe.sha256
 
   linux:
     runs-on: ubuntu-latest
@@ -234,5 +234,5 @@ jobs:
         with:
           name: linux-x86_64
           path: |
-            Sp9ceVerb/dist/release/Sp9ceVerb-1.1-Beta-linux-x86_64.tar.gz
-            Sp9ceVerb/dist/release/Sp9ceVerb-1.1-Beta-linux-x86_64.tar.gz.sha256
+            Sp9ceVerb/dist/release/Sp9ceVerb-1.1.1-Beta-linux-x86_64.tar.gz
+            Sp9ceVerb/dist/release/Sp9ceVerb-1.1.1-Beta-linux-x86_64.tar.gz.sha256

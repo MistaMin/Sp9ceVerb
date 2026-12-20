@@ -100,7 +100,7 @@ fn main() {
             editor.mouse_move(540.0, 470.0); // hover a knob
         }
         if f == frames / 2 + 3 {
-            editor.mouse_down(488.0, 470.0, 1); // grab Reverb Time
+            editor.mouse_down(488.0, 470.0, 1); // grab Verb Tail
         }
         if f > frames / 2 + 3 && f < frames - 2 {
             editor.mouse_move(488.0, 470.0 - (f - frames / 2) as f32 * 2.0);

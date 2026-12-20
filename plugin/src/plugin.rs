@@ -223,7 +223,7 @@ const ECHO_FLOOR_LN: f64 = -6.907_755_278_982_137; // ln(0.001)
 /// plain parameter values. Infinity when it never ends: Infinite holds the
 /// tail, and Chaos above zero sustains itself.
 ///
-/// The decay is the reverb time in the low band (Bass RT lengthens it). The
+/// The decay is the reverb time in the low band (Bass Decay lengthens it). The
 /// plate and chamber echoes repeat with their own feedback and can outlast the
 /// reverb, so the slower of the two is added in front of the decay. So is the
 /// reversed Room pattern, which is loudest at its end.
