@@ -736,7 +736,10 @@ impl Editor {
         let view = self.visual.view_seconds();
         for f in [0.5f32, 1.0] {
             let p = px((a[1].0 + (a[2].0 - a[1].0) * f, a[1].1 + (a[2].1 - a[1].1) * f));
-            scene.text(Point::new(p.x + 30.0, p.y + 4.0), format!("{:.1} s", view * f), dim, 9.5, true);
+            // A dark backing keeps the label legible where a ridge crosses it.
+            let at = Point::new(p.x + 30.0, p.y + 4.0);
+            scene.fill_round(Rect::new(at.x - 20.0, at.y - 8.0, 40.0, 15.0), 4.0, Color(0xb8060810), Color(0xb8060810), true);
+            scene.text(at, format!("{:.1} s", view * f), dim, 9.5, true);
         }
 
         // Output meter.
