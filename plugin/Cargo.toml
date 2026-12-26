@@ -14,13 +14,13 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 # scripts/build.sh, which supplies them as cargo patches.
 [dependencies]
 sp9ce-engine = { path = "../crates/engine" }
-openplugin = "1.0.0-beta"
+openplugin = "1.0.0-beta.2"
 goodlookindri-shell = "0.2.1"
 cpal = { version = "0.15", optional = true }
 
 [dev-dependencies]
 # The conformance kit; nothing of it ships in the plugin.
-openplugin = { version = "1.0.0-beta", features = ["testing"] }
+openplugin = { version = "1.0.0-beta.2", features = ["testing"] }
 
 [features]
 default = []

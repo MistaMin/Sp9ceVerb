@@ -120,7 +120,7 @@ scripts/build_linux.sh                # CLAP, LV2 and VST3 into dist/linux
 scripts/build_linux.sh --install      # also copy into ~/.clap, ~/.lv2 and ~/.vst3
 ```
 
-Rust is required. OpenPluginSDK (1.0.0-beta, with GoodLookinDri in its tree) is
+Rust is required. OpenPluginSDK (1.0.0-beta.2, with GoodLookinDri in its tree) is
 found at build time (a `Dependencies` folder next to or above this one, or the
 `OPENPLUGIN_SDK` variable). Building VST3 also needs the VST3 SDK (`VST3_SDK`);
 on macOS `scripts/build_shells.sh` also needs the AudioUnitSDK and, for AAX,
