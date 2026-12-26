@@ -589,7 +589,7 @@ impl Editor {
         };
         let chosen = (self.shared.preset.load(Ordering::Relaxed) as usize).checked_sub(1);
         let all = presets::all();
-        self.preset_match = match chosen.filter(|i| all.get(*i).is_some_and(&matches)) {
+        self.preset_match = match chosen.filter(|i| all.get(*i).is_some_and(matches)) {
             Some(i) => Some(i),
             None => all.iter().position(matches),
         };
