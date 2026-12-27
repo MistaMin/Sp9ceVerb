@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Built on OpenPluginSDK 1.0.0-beta.2 (`25de1de`). The sound, the parameters
+  and saved sessions are unchanged.
+- An offline render no longer has short stretches of the dry input in it
+  (mostly in the VST3, rarely in the CLAP).
+- Windows and Linux: a knob's hover ring clears when the pointer leaves the
+  editor.
+
 ## 1.1.1-Beta - 2026-12-20
 
 - Four common controls have new names in the host and the editor: Reverb Time

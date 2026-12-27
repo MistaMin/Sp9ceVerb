@@ -103,7 +103,7 @@ Release installers for Windows and Linux are built by `.github/workflows/native-
 (`scripts/windows.iss` for the unsigned Inno Setup installer on Windows, and a
 `.tar.gz` with top-level `usr/lib/{vst3,clap,lv2}` on Linux).
 
-The plugin builds against OpenPluginSDK 1.0.0-beta, which carries GoodLookinDri
+The plugin builds against OpenPluginSDK 1.0.0-beta.2, which carries GoodLookinDri
 (0.2.1) in its tree. `shell_host.rs` exports the shells' audio ABI with the
 SDK's `export_shell!` and adds its own `op_editor_*`.
 
